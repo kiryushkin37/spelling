@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spelling Practice</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 24px;
+      color: #111827;
+    }
+
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+      background: white;
+      padding: 24px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 38px;
+    }
+
+    .word-box {
+      min-height: 180px;
+      border: 3px dashed #cbd5e1;
+      border-radius: 20px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    #wordDisplay {
+      font-size: 90px;
+      font-weight: bold;
+      letter-spacing: 3px;
+    }
+
+    #hint {
+      font-size: 20px;
+      color: #6b7280;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    input {
+      width: 100%;
+      font-size: 34px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 2px solid #d1d5db;
+      text-align: center;
+      box-sizing: border-box;
+      margin-bottom: 14px;
+    }
+
+    input:disabled {
+      background: #f3f4f6;
+      color: #9ca3af;
+    }
+
+    button {
+      font-size: 20px;
+      font-weight: bold;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 0;
+      cursor: pointer;
+      margin: 5px;
+    }
+
+    .primary {
+      background: #2563eb;
+      color: white;
+    }
+
+    .secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    #feedback {
+      min-height: 34px;
+      font-size: 24px;
+      font-weight: bold;
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .good { color: #16a34a; }
+    .bad { color: #dc2626; }
+
+    .families {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .family {
+      background: #eff6ff;
+      border: 2px solid #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    .family.active {
+      background: #2563eb;
+      color: white;
+      border-color: #2563eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Spelling Practice</h1>
+    <p>Look — Cover — Write — Check</p>
+
+    <h2 id="familyTitle">Short A</h2>
+    <p id="counter">Word 1 of 7</p>
+
+    <div class="word-box">
+      <div id="wordDisplay">cat</div>
+    </div>
+
+    <div id="hint">Look at the word. Then press Cover word.</div>
+
+    <input id="answerInput" type="text" placeholder="Type the word here" disabled />
+
+    <div>
+      <button class="primary" id="coverBtn" type="button">Cover word</button>
+      <button class="primary" id="checkBtn" type="button" disabled>Check</button>
+      <button class="secondary" id="nextBtn" type="button">Next word</button>
+    </div>
+
+    <div id="feedback"></div>
+    <p id="score">Score: 0 / 0</p>
+
+    <div class="families" id="families"></div>
+  </div>
+
+  <script>
+    const wordFamilies = [
+      { name: "Short A", words: ["cat", "hat", "mat", "sat", "rat", "bat", "flat"] },
+      { name: "Short I", words: ["sit", "fit", "hit", "bit", "lip", "ship", "chip"] },
+      { name: "SH words", words: ["ship", "shop", "fish", "wish", "dish", "shell", "brush"] },
+      { name: "CH words", words: ["chip", "chat", "chin", "much", "rich", "lunch", "bench"] },
+      { name: "Long A", words: ["rain", "train", "brain", "chain", "day", "play", "stay"] },
+      { name: "Magic E", words: ["cake", "make", "take", "bike", "like", "home", "stone"] }
+    ];
+
+    let familyIndex = 0;
+    let wordIndex = 0;
+    let correct = 0;
+    let attempts = 0;
+
+    const wordDisplay = document.getElementById("wordDisplay");
+    const hint = document.getElementById("hint");
+    const answerInput = document.getElementById("answerInput");
+    const coverBtn = document.getElementById("coverBtn");
+    const checkBtn = document.getElementById("checkBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const feedback = document.getElementById("feedback");
+    const score = document.getElementById("score");
+    const familyTitle = document.getElementById("familyTitle");
+    const counter = document.getElementById("counter");
+    const familiesDiv = document.getElementById("families");
+
+    function currentFamily() {
+      return wordFamilies[familyIndex];
+    }
+
+    function currentWord() {
+      return currentFamily().words[wordIndex];
+    }
+
+    function render() {
+      wordDisplay.textContent = currentWord();
+      hint.textContent = "Look at the word. Then press Cover word.";
+      answerInput.value = "";
+      answerInput.disabled = true;
+      checkBtn.disabled = true;
+      feedback.textContent = "";
+      feedback.className = "";
+      familyTitle.textContent = currentFamily().name;
+      counter.textContent = "Word " + (wordIndex + 1) + " of " + currentFamily().words.length;
+      score.textContent = "Score: " + correct + " / " + attempts;
+      renderFamilies();
+    }
+
+    function coverWord() {
+      wordDisplay.textContent = "?";
+      hint.textContent = "Now type the word from memory.";
+      answerInput.disabled = false;
+      checkBtn.disabled = false;
+      answerInput.value = "";
+      answerInput.focus();
+    }
+
+    function checkWord() {
+      const typed = answerInput.value.trim().toLowerCase();
+      const target = currentWord().toLowerCase();
+
+      if (!typed) return;
+
+      attempts++;
+
+      if (typed === target) {
+        correct++;
+        feedback.textContent = "Correct!";
+        feedback.className = "good";
+        score.textContent = "Score: " + correct + " / " + attempts;
+        setTimeout(nextWord, 700);
+      } else {
+        feedback.textContent = "Try again. The word was " + currentWord() + ".";
+        feedback.className = "bad";
+        score.textContent = "Score: " + correct + " / " + attempts;
+        setTimeout(render, 1200);
+      }
+    }
+
+    function nextWord() {
+      wordIndex++;
+      if (wordIndex >= currentFamily().words.length) {
+        wordIndex = 0;
+      }
+      render();
+    }
+
+    function selectFamily(index) {
+      familyIndex = index;
+      wordIndex = 0;
+      render();
+    }
+
+    function renderFamilies() {
+      familiesDiv.innerHTML = "";
+
+      wordFamilies.forEach(function(family, index) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = family.name;
+        btn.className = "family" + (index === familyIndex ? " active" : "");
+        btn.onclick = function() {
+          selectFamily(index);
+        };
+        familiesDiv.appendChild(btn);
+      });
+    }
+
+    coverBtn.addEventListener("click", coverWord);
+    checkBtn.addEventListener("click", checkWord);
+    nextBtn.addEventListener("click", nextWord);
+
+    answerInput.addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        checkWord();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
