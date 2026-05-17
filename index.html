@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Spelling Practice</title>
+  <title>Spelling Bee Practice</title>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -12,21 +12,16 @@
       padding: 24px;
       color: #111827;
     }
-
     .app {
-      max-width: 760px;
+      max-width: 820px;
       margin: 0 auto;
       background: white;
       padding: 24px;
       border-radius: 20px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.08);
     }
-
-    h1 {
-      margin-top: 0;
-      font-size: 38px;
-    }
-
+    h1 { margin-top: 0; font-size: 38px; }
+    .subtitle { color: #4b5563; font-size: 18px; margin-bottom: 18px; }
     .word-box {
       min-height: 180px;
       border: 3px dashed #cbd5e1;
@@ -37,20 +32,14 @@
       justify-content: center;
       margin: 20px 0;
     }
-
     #wordDisplay {
       font-size: 90px;
       font-weight: bold;
       letter-spacing: 3px;
-    }
-
-    #hint {
-      font-size: 20px;
-      color: #6b7280;
       text-align: center;
-      margin-bottom: 16px;
+      word-break: break-word;
     }
-
+    #hint { font-size: 20px; color: #6b7280; text-align: center; margin-bottom: 16px; }
     input {
       width: 100%;
       font-size: 34px;
@@ -61,14 +50,9 @@
       box-sizing: border-box;
       margin-bottom: 14px;
     }
-
-    input:disabled {
-      background: #f3f4f6;
-      color: #9ca3af;
-    }
-
+    input:disabled { background: #f3f4f6; color: #9ca3af; }
     button {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: bold;
       padding: 14px 18px;
       border-radius: 14px;
@@ -76,17 +60,8 @@
       cursor: pointer;
       margin: 5px;
     }
-
-    .primary {
-      background: #2563eb;
-      color: white;
-    }
-
-    .secondary {
-      background: #e5e7eb;
-      color: #111827;
-    }
-
+    .primary { background: #2563eb; color: white; }
+    .secondary { background: #e5e7eb; color: #111827; }
     #feedback {
       min-height: 34px;
       font-size: 24px;
@@ -94,37 +69,53 @@
       text-align: center;
       margin-top: 14px;
     }
-
     .good { color: #16a34a; }
     .bad { color: #dc2626; }
-
     .families {
       margin-top: 22px;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
     }
-
     .family {
       background: #eff6ff;
       border: 2px solid #bfdbfe;
       color: #1d4ed8;
     }
-
     .family.active {
       background: #2563eb;
       color: white;
       border-color: #2563eb;
     }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+    }
+    .small {
+      color: #6b7280;
+      font-size: 14px;
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      .app { padding: 16px; }
+      h1 { font-size: 32px; }
+      #wordDisplay { font-size: 66px; }
+      button { width: 100%; margin: 4px 0; }
+      input { font-size: 28px; }
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <h1>Spelling Practice</h1>
-    <p>Look — Cover — Write — Check</p>
+    <h1>Spelling Bee Practice</h1>
+    <div class="subtitle">Look — Cover — Write — Check</div>
 
-    <h2 id="familyTitle">Short A</h2>
-    <p id="counter">Word 1 of 7</p>
+    <h2 id="familyTitle">All words</h2>
+    <p id="counter">Word 1 of 125</p>
 
     <div class="word-box">
       <div id="wordDisplay">cat</div>
@@ -134,27 +125,27 @@
 
     <input id="answerInput" type="text" placeholder="Type the word here" disabled />
 
-    <div>
+    <div class="controls">
       <button class="primary" id="coverBtn" type="button">Cover word</button>
       <button class="primary" id="checkBtn" type="button" disabled>Check</button>
       <button class="secondary" id="nextBtn" type="button">Next word</button>
+      <button class="secondary" id="shuffleBtn" type="button">Shuffle</button>
+      <button class="secondary" id="resetBtn" type="button">Reset score</button>
     </div>
 
     <div id="feedback"></div>
     <p id="score">Score: 0 / 0</p>
 
+    <h3>Word families</h3>
     <div class="families" id="families"></div>
+
+    <div class="small">
+      The words are grouped by patterns from the school list: sight words, silent e, r-controlled vowels, and floss rule words.
+    </div>
   </div>
 
   <script>
-    const wordFamilies = [
-      { name: "Short A", words: ["cat", "hat", "mat", "sat", "rat", "bat", "flat"] },
-      { name: "Short I", words: ["sit", "fit", "hit", "bit", "lip", "ship", "chip"] },
-      { name: "SH words", words: ["ship", "shop", "fish", "wish", "dish", "shell", "brush"] },
-      { name: "CH words", words: ["chip", "chat", "chin", "much", "rich", "lunch", "bench"] },
-      { name: "Long A", words: ["rain", "train", "brain", "chain", "day", "play", "stay"] },
-      { name: "Magic E", words: ["cake", "make", "take", "bike", "like", "home", "stone"] }
-    ];
+    const wordFamilies = [{"name": "All words", "words": ["cat", "hut", "bag", "log", "kit", "hot", "dug", "cap", "mug", "cut", "bat", "hug", "rip", "bed", "fin", "rob", "sun", "wag", "pet", "red", "win", "mix", "run", "tag", "rat", "jam", "fed", "map", "fan", "job", "shut", "chop", "with", "fish", "ship", "moth", "cash", "math", "rich", "chat", "at", "an", "and", "the", "you", "is", "it", "in", "up", "see", "to", "do", "from", "or", "for", "has", "was", "his", "have", "of", "be", "by", "are", "will", "there", "they", "where", "one", "we", "all", "but", "like", "no", "what", "when", "then", "said", "were", "she", "her", "not", "cake", "wave", "take", "maze", "game", "name", "make", "rake", "shape", "bite", "five", "hide", "cube", "tube", "cute", "note", "hope", "kite", "huge", "bone", "joke", "ball", "hill", "pass", "jazz", "chess", "toss", "fall", "mess", "miss", "buzz", "think", "pink", "bank", "staff", "floss", "bird", "girl", "burn", "corn", "hard", "fur", "yarn", "verb"]}, {"name": "Short vowel CVC", "words": ["cat", "hut", "bag", "log", "kit", "hot", "dug", "cap", "mug", "cut", "bat", "hug", "rip", "bed", "fin", "rob", "sun", "wag", "pet", "red", "win", "mix", "run", "tag", "rat", "jam", "fed", "map", "fan", "job"]}, {"name": "Digraphs: sh / ch / th / wh", "words": ["shut", "ship", "chop", "chat", "with", "moth", "math", "fish", "cash", "rich", "think", "what", "when", "where"]}, {"name": "Sight words", "words": ["at", "an", "and", "the", "you", "is", "it", "in", "up", "see", "to", "do", "from", "or", "for", "has", "was", "his", "have", "of", "be", "by", "are", "will", "there", "they", "where", "one", "we", "all", "but", "like", "no", "what", "when", "then", "said", "were", "she", "her", "not"]}, {"name": "Silent E", "words": ["cake", "wave", "take", "maze", "game", "name", "make", "rake", "shape", "bite", "five", "hide", "cube", "tube", "cute", "note", "hope", "kite", "huge", "bone", "joke"]}, {"name": "Floss rule: ll / ff / ss / zz", "words": ["ball", "hill", "pass", "jazz", "chess", "toss", "fall", "mess", "miss", "buzz", "staff", "floss"]}, {"name": "R-controlled vowels", "words": ["bird", "girl", "burn", "corn", "hard", "fur", "yarn", "verb", "her", "or", "are"]}];
 
     let familyIndex = 0;
     let wordIndex = 0;
@@ -167,6 +158,8 @@
     const coverBtn = document.getElementById("coverBtn");
     const checkBtn = document.getElementById("checkBtn");
     const nextBtn = document.getElementById("nextBtn");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const resetBtn = document.getElementById("resetBtn");
     const feedback = document.getElementById("feedback");
     const score = document.getElementById("score");
     const familyTitle = document.getElementById("familyTitle");
@@ -204,9 +197,13 @@
       answerInput.focus();
     }
 
+    function normalize(text) {
+      return text.trim().toLowerCase().replace(/[^a-z]/g, "");
+    }
+
     function checkWord() {
-      const typed = answerInput.value.trim().toLowerCase();
-      const target = currentWord().toLowerCase();
+      const typed = normalize(answerInput.value);
+      const target = normalize(currentWord());
 
       if (!typed) return;
 
@@ -222,7 +219,7 @@
         feedback.textContent = "Try again. The word was " + currentWord() + ".";
         feedback.className = "bad";
         score.textContent = "Score: " + correct + " / " + attempts;
-        setTimeout(render, 1200);
+        setTimeout(render, 1400);
       }
     }
 
@@ -240,13 +237,29 @@
       render();
     }
 
+    function shuffleCurrentFamily() {
+      const list = currentFamily().words;
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      wordIndex = 0;
+      render();
+    }
+
+    function resetScore() {
+      correct = 0;
+      attempts = 0;
+      render();
+    }
+
     function renderFamilies() {
       familiesDiv.innerHTML = "";
 
       wordFamilies.forEach(function(family, index) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.textContent = family.name;
+        btn.textContent = family.name + " (" + family.words.length + ")";
         btn.className = "family" + (index === familyIndex ? " active" : "");
         btn.onclick = function() {
           selectFamily(index);
@@ -258,6 +271,8 @@
     coverBtn.addEventListener("click", coverWord);
     checkBtn.addEventListener("click", checkWord);
     nextBtn.addEventListener("click", nextWord);
+    shuffleBtn.addEventListener("click", shuffleCurrentFamily);
+    resetBtn.addEventListener("click", resetScore);
 
     answerInput.addEventListener("keydown", function(event) {
       if (event.key === "Enter") {
